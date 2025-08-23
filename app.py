@@ -10,10 +10,10 @@ app = Flask(__name__)
 
 app.config['PROPAGATE_EXCEPTIONS'] = True   # biar error handler kepanggil
 
-MODEL_PATH = os.environ.get("MODEL_PATH", "models/model.h5")
-SCALER_PATH = os.environ.get("SCALER_PATH", "models/scaler.pkl")
-MODEL_VERSION = os.environ.get("MODEL_VERSION", "lstm_v1")
-LOOK_BACK_DEFAULT = int(os.environ.get("LOOK_BACK", "6"))
+MODEL_PATH = os.environ.get("MODEL_PATH", "models/lstm_model_lb_2.h5")
+SCALER_PATH = os.environ.get("SCALER_PATH", "models/scaler_lb_2.pkl")
+MODEL_VERSION = os.environ.get("MODEL_VERSION", "lstm_v1.1")
+LOOK_BACK_DEFAULT = int(os.environ.get("LOOK_BACK", "2"))
 API_KEY = os.environ.get("API_KEY", "")  # optional
 API_KEY_FP = os.environ.get("API_KEY_FP", "")  # optional
 
@@ -209,9 +209,9 @@ def fp_rules():
     return jsonify({"count": len(out), "rules": out, "meta": meta}), 200
 
 if __name__ == "__main__":
-    host = os.environ.get("HOST", "0.0.0.0")
+    host = os.environ.get("HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", "5000"))
     threads = int(os.environ.get("THREADS", "4"))  # pisahkan thread untuk FP vs LSTM
     from waitress import serve
-    print("[INFO] starting Waitress on 0.0.0.0:5000")
+    print("[INFO] starting Waitress on 127.0.0.1:5000")
     serve(app, host=host, port=port)
