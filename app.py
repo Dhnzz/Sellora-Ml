@@ -151,10 +151,10 @@ def fp_rules():
     if not isinstance(tx_map, dict) or not tx_map:
         raise ValueError("Field 'transactions' wajib berupa object {invoice_id: [product_ids,...]}.")
 
-    min_support = float(body.get("min_support", 0.02))
-    min_conf    = float(body.get("min_confidence", 0.3))
+    min_support = float(body.get("min_support", 0.06))
+    min_lift    = float(body.get("min_lift", 2))
     top_k       = int(body.get("top_k", 50))
-    metric      = str(body.get("metric", "confidence"))
+    metric      = str(body.get("metric", "lift"))
 
     # Konversi ke list of lists
     tx_list = []
@@ -176,12 +176,13 @@ def fp_rules():
     if freq.empty:
         return jsonify({"count": 0, "rules": [], "meta": {"note": "no frequent itemsets"}}), 200
 
-    rules = association_rules(freq, metric=metric, min_threshold=min_conf)
+    rules = association_rules(freq, metric=metric, min_threshold=min_lift)
     if rules.empty:
         return jsonify({"count": 0, "rules": [], "meta": {"note": "no rules"}}), 200
 
-    # sort: metric utama lalu lift
-    sort_cols = [metric] + ([] if metric == "lift" else ["lift"])
+    # sort: metric utama lalu confidence
+    
+    sort_cols = [metric] + ([] if metric == "lift" else ["confidence"])
     rules = rules.sort_values(sort_cols, ascending=False).reset_index(drop=True)
 
     out = []
